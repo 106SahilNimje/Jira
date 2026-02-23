@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jira Mastery – Complete Developer Course</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --card: #1a2236;
+    --border: #1f2d45;
+    --accent: #2563eb;
+    --accent2: #06b6d4;
+    --accent3: #8b5cf6;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --tag-bg: #1e3a5f;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; min-height:100vh; }
+
+  /* LAYOUT */
+  .app { display:flex; min-height:100vh; }
+  .sidebar { width:280px; background:var(--surface); border-right:1px solid var(--border); position:fixed; top:0; left:0; height:100vh; overflow-y:auto; z-index:100; transition:.3s; }
+  .main { margin-left:280px; flex:1; }
+
+  /* SIDEBAR */
+  .sidebar-logo { padding:24px 20px 16px; border-bottom:1px solid var(--border); }
+  .logo-badge { display:inline-flex; align-items:center; gap:8px; }
+  .logo-icon { width:36px; height:36px; background:linear-gradient(135deg,#2563eb,#06b6d4); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .logo-text { font-family:'Syne',sans-serif; font-size:15px; font-weight:800; color:#fff; line-height:1.2; }
+  .logo-sub { font-size:10px; color:var(--muted); font-weight:400; }
+  .progress-bar-wrap { padding:12px 20px; border-bottom:1px solid var(--border); }
+  .progress-label { font-size:11px; color:var(--muted); margin-bottom:6px; display:flex; justify-content:space-between; }
+  .progress-bar { background:var(--border); border-radius:4px; height:4px; }
+  .progress-fill { height:4px; border-radius:4px; background:linear-gradient(90deg,#2563eb,#06b6d4); transition:width .5s; }
+  .day-group { padding:8px 12px 4px; }
+  .day-label { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; color:var(--accent2); padding:4px 8px; }
+  .nav-item { display:flex; align-items:center; gap:10px; padding:8px 12px; border-radius:8px; cursor:pointer; transition:.2s; font-size:13px; color:var(--muted); margin-bottom:2px; }
+  .nav-item:hover { background:var(--card); color:var(--text); }
+  .nav-item.active { background:linear-gradient(135deg,rgba(37,99,235,.2),rgba(6,182,212,.1)); color:#fff; border-left:2px solid var(--accent2); }
+  .nav-item.done .nav-check { color:var(--green); }
+  .nav-num { width:20px; height:20px; border-radius:50%; background:var(--border); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; flex-shrink:0; }
+  .nav-item.active .nav-num { background:var(--accent); color:#fff; }
+  .nav-check { font-size:12px; color:var(--border); flex-shrink:0; margin-left:auto; }
+
+  /* HERO */
+  .hero { background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 50%,#0c1628 100%); padding:60px 60px 40px; border-bottom:1px solid var(--border); position:relative; overflow:hidden; }
+  .hero::before { content:''; position:absolute; top:-100px; right:-100px; width:400px; height:400px; background:radial-gradient(circle,rgba(37,99,235,.15),transparent 70%); border-radius:50%; }
+  .hero::after { content:''; position:absolute; bottom:-80px; left:200px; width:300px; height:300px; background:radial-gradient(circle,rgba(139,92,246,.1),transparent 70%); border-radius:50%; }
+  .hero-tag { display:inline-block; background:rgba(37,99,235,.2); border:1px solid rgba(37,99,235,.4); color:var(--accent2); font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.1em; padding:4px 12px; border-radius:20px; margin-bottom:16px; }
+  .hero h1 { font-family:'Syne',sans-serif; font-size:42px; font-weight:800; line-height:1.1; margin-bottom:12px; }
+  .hero h1 span { background:linear-gradient(135deg,#2563eb,#06b6d4); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .hero-desc { font-size:15px; color:var(--muted); max-width:600px; line-height:1.7; margin-bottom:24px; }
+  .hero-stats { display:flex; gap:32px; }
+  .stat { text-align:left; }
+  .stat-num { font-family:'Syne',sans-serif; font-size:24px; font-weight:800; color:#fff; }
+  .stat-label { font-size:11px; color:var(--muted); }
+
+  /* CONTENT */
+  .content { padding:48px 60px; max-width:900px; }
+  .module { display:none; animation:fadeIn .4s ease; }
+  .module.active { display:block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+  .module-header { margin-bottom:32px; }
+  .module-day-tag { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.1em; color:var(--accent2); margin-bottom:8px; }
+  .module-title { font-family:'Syne',sans-serif; font-size:32px; font-weight:800; margin-bottom:10px; }
+  .module-desc { font-size:15px; color:var(--muted); line-height:1.7; }
+
+  h3 { font-family:'Syne',sans-serif; font-size:18px; font-weight:700; margin:32px 0 12px; color:#fff; }
+  h4 { font-size:14px; font-weight:600; color:var(--accent2); text-transform:uppercase; letter-spacing:.06em; margin:24px 0 8px; }
+  p { font-size:14px; line-height:1.8; color:#cbd5e1; margin-bottom:12px; }
+
+  /* CARDS */
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px 24px; margin:16px 0; }
+  .card-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:16px 0; }
+  .card-grid.cols3 { grid-template-columns:1fr 1fr 1fr; }
+  .card h4 { margin-top:0; }
+  .card-icon { font-size:24px; margin-bottom:10px; }
+
+  /* ISSUE TYPES */
+  .issue-badge { display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:6px; font-size:12px; font-weight:600; }
+  .epic { background:rgba(139,92,246,.2); color:#a78bfa; border:1px solid rgba(139,92,246,.3); }
+  .story { background:rgba(16,185,129,.2); color:#34d399; border:1px solid rgba(16,185,129,.3); }
+  .task { background:rgba(37,99,235,.2); color:#60a5fa; border:1px solid rgba(37,99,235,.3); }
+  .bug { background:rgba(239,68,68,.2); color:#f87171; border:1px solid rgba(239,68,68,.3); }
+  .subtask { background:rgba(6,182,212,.2); color:#22d3ee; border:1px solid rgba(6,182,212,.3); }
+
+  /* CODE */
+  .code-block { background:#0d1117; border:1px solid var(--border); border-radius:10px; padding:20px; margin:16px 0; font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.7; overflow-x:auto; position:relative; }
+  .code-block .lang { position:absolute; top:10px; right:14px; font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
+  .code-line { color:#a5f3fc; }
+  .code-comment { color:var(--muted); font-style:italic; }
+  .code-key { color:#f9a8d4; }
+  .code-val { color:#86efac; }
+  .code-op { color:#fcd34d; }
+
+  /* BOARD VISUAL */
+  .jira-board { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:20px 0; }
+  .board-col { background:var(--card); border-radius:10px; padding:12px; border:1px solid var(--border); }
+  .board-col-header { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
+  .board-card { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:8px; font-size:12px; cursor:pointer; transition:.2s; }
+  .board-card:hover { border-color:var(--accent); transform:translateY(-1px); }
+  .board-card-id { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--muted); margin-bottom:4px; }
+  .board-card-title { color:var(--text); line-height:1.4; margin-bottom:6px; }
+  .board-card-footer { display:flex; justify-content:space-between; align-items:center; }
+  .avatar { width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:700; color:#fff; }
+  .priority-dot { width:8px; height:8px; border-radius:50%; }
+  .high { background:#ef4444; } .med { background:#f59e0b; } .low { background:#10b981; }
+
+  /* WORKFLOW */
+  .workflow { display:flex; align-items:center; gap:8px; margin:20px 0; flex-wrap:wrap; }
+  .wf-step { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; }
+  .wf-step.start { border-color:#10b981; color:#10b981; }
+  .wf-step.end { border-color:#2563eb; color:#60a5fa; }
+  .wf-arrow { color:var(--muted); font-size:18px; }
+
+  /* SPRINT */
+  .sprint-bar { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px 20px; margin:12px 0; }
+  .sprint-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .sprint-name { font-weight:600; font-size:14px; }
+  .sprint-dates { font-size:11px; color:var(--muted); font-family:'JetBrains Mono',monospace; }
+  .sprint-progress { background:var(--border); border-radius:4px; height:6px; }
+  .sprint-fill { height:6px; border-radius:4px; background:linear-gradient(90deg,#2563eb,#06b6d4); }
+  .sprint-stats { display:flex; gap:20px; margin-top:10px; }
+  .sprint-stat { font-size:11px; color:var(--muted); }
+  .sprint-stat span { color:var(--text); font-weight:600; }
+
+  /* JQL */
+  .jql-example { background:#0d1117; border-left:3px solid var(--accent2); border-radius:0 8px 8px 0; padding:14px 18px; margin:12px 0; }
+  .jql-query { font-family:'JetBrains Mono',monospace; font-size:13px; color:#a5f3fc; margin-bottom:6px; }
+  .jql-desc { font-size:12px; color:var(--muted); }
+
+  /* TABLE */
+  table { width:100%; border-collapse:collapse; margin:16px 0; font-size:13px; }
+  th { background:var(--card); padding:10px 14px; text-align:left; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); border-bottom:1px solid var(--border); }
+  td { padding:10px 14px; border-bottom:1px solid rgba(31,45,69,.5); color:#cbd5e1; vertical-align:top; }
+  tr:hover td { background:rgba(26,34,54,.5); }
+
+  /* EXERCISE */
+  .exercise { background:linear-gradient(135deg,rgba(245,158,11,.05),rgba(245,158,11,.02)); border:1px solid rgba(245,158,11,.2); border-radius:12px; padding:24px; margin:32px 0; }
+  .exercise-header { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+  .exercise-icon { font-size:20px; }
+  .exercise-title { font-family:'Syne',sans-serif; font-size:16px; font-weight:700; color:var(--gold); }
+  .exercise ul { padding-left:20px; }
+  .exercise li { font-size:14px; color:#cbd5e1; margin-bottom:8px; line-height:1.6; }
+
+  /* PROJECT STRUCTURE */
+  .project-tree { background:#0d1117; border-radius:10px; padding:20px; margin:16px 0; font-family:'JetBrains Mono',monospace; font-size:13px; line-height:2; }
+  .tree-epic { color:#a78bfa; }
+  .tree-story { color:#34d399; margin-left:20px; }
+  .tree-task { color:#60a5fa; margin-left:40px; }
+  .tree-bug { color:#f87171; margin-left:40px; }
+  .tree-label { color:var(--muted); font-size:11px; }
+
+  /* INTERVIEW */
+  .qa-item { border:1px solid var(--border); border-radius:10px; margin:12px 0; overflow:hidden; }
+  .qa-q { padding:14px 18px; background:var(--card); cursor:pointer; font-size:14px; font-weight:500; display:flex; justify-content:space-between; align-items:center; }
+  .qa-q:hover { background:rgba(37,99,235,.1); }
+  .qa-a { padding:0 18px; max-height:0; overflow:hidden; transition:max-height .4s ease, padding .3s; background:var(--surface); font-size:13px; color:#94a3b8; line-height:1.8; }
+  .qa-a.open { max-height:300px; padding:14px 18px; }
+  .qa-toggle { color:var(--muted); transition:.3s; }
+  .qa-toggle.open { transform:rotate(180deg); }
+
+  /* ROADMAP */
+  .roadmap { margin:20px 0; }
+  .roadmap-day { display:flex; gap:16px; margin-bottom:20px; align-items:flex-start; }
+  .roadmap-dot { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-size:13px; font-weight:800; flex-shrink:0; }
+  .roadmap-content { flex:1; padding-top:4px; }
+  .roadmap-day-label { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; color:#fff; margin-bottom:4px; }
+  .roadmap-day-topics { font-size:13px; color:var(--muted); }
+
+  /* AUTOMATION */
+  .automation-rule { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px; margin:12px 0; }
+  .rule-trigger { font-size:12px; color:var(--gold); font-weight:600; text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
+  .rule-name { font-size:14px; font-weight:600; margin-bottom:8px; }
+  .rule-flow { display:flex; flex-direction:column; gap:4px; }
+  .rule-step { font-size:12px; color:#94a3b8; padding:4px 8px; background:var(--surface); border-radius:4px; display:flex; gap:8px; }
+  .rule-step-label { color:var(--accent2); font-weight:600; min-width:50px; }
+
+  /* BUTTONS */
+  .btn-group { display:flex; gap:12px; margin-top:40px; padding-top:24px; border-top:1px solid var(--border); }
+  .btn { padding:10px 24px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; border:none; transition:.2s; font-family:'DM Sans',sans-serif; }
+  .btn-primary { background:linear-gradient(135deg,#2563eb,#06b6d4); color:#fff; }
+  .btn-primary:hover { opacity:.9; transform:translateY(-1px); }
+  .btn-ghost { background:transparent; color:var(--muted); border:1px solid var(--border); }
+  .btn-ghost:hover { background:var(--card); color:var(--text); }
+  .btn:disabled { opacity:.3; cursor:not-allowed; transform:none; }
+
+  /* CHECKMARK */
+  .done-badge { display:inline-flex; align-items:center; gap:6px; background:rgba(16,185,129,.1); border:1px solid rgba(16,185,129,.3); color:var(--green); padding:4px 12px; border-radius:20px; font-size:12px; font-weight:600; }
+
+  @media(max-width:768px) {
+    .sidebar { transform:translateX(-100%); }
+    .main { margin-left:0; }
+    .hero { padding:32px 24px; }
+    .hero h1 { font-size:28px; }
+    .content { padding:24px; }
+    .card-grid, .card-grid.cols3 { grid-template-columns:1fr; }
+    .jira-board { grid-template-columns:1fr 1fr; }
+    .hero-stats { flex-wrap:wrap; gap:16px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-badge">
+      <div class="logo-icon">⚡</div>
+      <div>
+        <div class="logo-text">Jira Mastery</div>
+        <div class="logo-sub">Beginner → Advanced</div>
+      </div>
+    </div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-label"><span>Course Progress</span><span id="pct">0%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="pbar" style="width:0%"></div></div>
+  </div>
+
+  <div id="navMenu"></div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-tag">🏆 Complete Developer Course</div>
+    <h1>Master <span>Jira</span> from<br>Zero to Pro</h1>
+    <p class="hero-desc">A structured 7-day course with real-world examples, a Grocery App project, practical exercises, and interview prep — built for software developers.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">15</div><div class="stat-label">Modules</div></div>
+      <div class="stat"><div class="stat-num">7</div><div class="stat-label">Days</div></div>
+      <div class="stat"><div class="stat-num">50+</div><div class="stat-label">Examples</div></div>
+      <div class="stat"><div class="stat-num">🛒</div><div class="stat-label">Grocery App Project</div></div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+<!-- ======= MODULE 0: ROADMAP ======= -->
+<div class="module active" id="mod-0">
+  <div class="module-header">
+    <div class="module-day-tag">📍 Start Here</div>
+    <div class="module-title">7-Day Learning Roadmap</div>
+    <div class="module-desc">Follow this structured plan to go from Jira beginner to advanced in 7 days. Each day builds on the previous one.</div>
+  </div>
+
+  <div class="roadmap">
+    <div class="roadmap-day">
+      <div class="roadmap-dot">1</div>
+      <div class="roadmap-content">
+        <div class="roadmap-day-label">Day 1 — Foundations</div>
+        <div class="roadmap-day-topics">What is Jira, How it works, Interface overview, Project types (Scrum vs Kanban)</div>
+      </div>
+    </div>
+    <div class="roadmap-day">
+      <div class="roadmap-dot">2</div>
+      <div class="roadmap-content">
+        <div class="roadmap-day-label">Day 2 — Issues & Structure</div>
+        <div class="roadmap-day-topics">Epics, Stories, Tasks, Bugs, Subtasks — creating & managing issues</div>
+      </div>
+    </div>
+    <div class="roadmap-day">
+      <div class="roadmap-dot">3</div>
+      <div class="roadmap-content">
+        <div class="roadmap-day-label">Day 3 — Boards & Workflows</div>
+        <div class="roadmap-day-topics">Scrum board, Kanban board, custom workflows, transitions</div>
+      </div>
+    </div>
+    <div class="roadmap-day">
+      <div class="roadmap-dot">4</div>
+      <div class="roadmap-content">
+        <div class="roadmap-day-label">Day 4 — Sprint & Backlog</div>
+        <div class="roadmap-day-topics">Sprint planning, backlog grooming, velocity, story points</div>
+      </div>
+    </div>
+    <div class="roadmap-day">
+      <div class="roadmap-dot">5</div>
+      <div class="roadmap-content">
+        <div class="roadmap-day-label">Day 5 — JQL & Reports</div>
+        <div class="roadmap-day-topics">Jira Query Language, dashboards, burndown charts, velocity reports</div>
+      </div>
+    </div>
+    <div class="roadmap-day">
+      <div class="roadmap-dot">6</div>
+      <div class="roadmap-content">
+        <div class="roadmap-day-label">Day 6 — Admin & Automation</div>
+        <div class="roadmap-day-topics">User roles & permissions, automation rules, real-world developer workflow</div>
+      </div>
+    </div>
+    <div class="roadmap-day">
+      <div class="roadmap-dot">7</div>
+      <div class="roadmap-content">
+        <div class="roadmap-day-label">Day 7 — Pro Level & Interview Prep</div>
+        <div class="roadmap-day-topics">Best practices, Grocery App project structure, interview Q&A</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="border-color:rgba(6,182,212,.3);">
+    <div class="card-icon">🛒</div>
+    <h4>Sample Project: FreshCart Grocery App</h4>
+    <p>Throughout this course we'll use <strong>FreshCart</strong> — a full-stack grocery delivery app — as our real project. You'll see how a real development team sets up Jira, manages sprints, and ships features.</p>
+    <p>Stack: React frontend · Node.js API · PostgreSQL · AWS</p>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-primary" onclick="goTo(1)">Start Day 1 → Module 1 ▶</button>
+  </div>
+</div>
+
+<!-- ======= MODULE 1: WHAT IS JIRA ======= -->
+<div class="module" id="mod-1">
+  <div class="module-header">
+    <div class="module-day-tag">📅 Day 1 · Module 1</div>
+    <div class="module-title">What is Jira & How It Works</div>
+    <div class="module-desc">Understand Jira's purpose, core concepts, and where it fits in software development.</div>
+  </div>
+
+  <h3>What is Jira?</h3>
+  <p>Jira is a <strong>project management and issue tracking tool</strong> made by Atlassian. It helps software teams plan work, track bugs, manage sprints, and ship software faster. Think of it like a smart to-do list for your entire development team.</p>
+  <p>Almost every tech company — startups to enterprises — uses Jira. If you're a developer, you will use Jira daily.</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">🐛</div>
+      <h4>Track Bugs</h4>
+      <p>Log, assign, and fix bugs with clear status tracking so nothing falls through the cracks.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🏃</div>
+      <h4>Manage Sprints</h4>
+      <p>Plan 2-week development cycles with goals, assign tasks to devs, and track completion.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📋</div>
+      <h4>Backlog Planning</h4>
+      <p>Store all future work in a prioritized backlog and pull items into sprints when ready.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📊</div>
+      <h4>Reports & Insights</h4>
+      <p>Burndown charts, velocity reports, and dashboards to track team progress.</p>
+    </div>
+  </div>
+
+  <h3>How Jira Works — The Big Picture</h3>
+  <p>Here's the mental model: your project has <strong>work items</strong> (issues). Each issue lives in a <strong>workflow</strong> (like: To Do → In Progress → Done). Issues belong to <strong>sprints</strong>, and sprints are planned from a <strong>backlog</strong>. Big features are <strong>epics</strong>, which contain <strong>stories</strong>, which are broken into <strong>tasks</strong>.</p>
+
+  <div class="workflow">
+    <div class="wf-step start">📋 Backlog</div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">🎯 Sprint Planning</div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">💻 Development</div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">🔍 Code Review</div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step end">✅ Done</div>
+  </div>
+
+  <h3>Jira for FreshCart</h3>
+  <p>Our FreshCart grocery app team uses Jira to manage features like user login, product catalog, cart, checkout, and delivery tracking — all organized in one project with sprints every 2 weeks.</p>
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-icon">🏋️</div>
+      <div class="exercise-title">Exercise 1.1 — Get Access to Jira</div>
+    </div>
+    <ul>
+      <li>Go to <strong>atlassian.com/software/jira</strong> and create a free account</li>
+      <li>Create a new project called <strong>"FreshCart"</strong></li>
+      <li>Choose <strong>Scrum</strong> as the project type</li>
+      <li>Explore the left sidebar — find Backlog, Board, Reports</li>
+      <li>Write down 3 things you notice about the interface</li>
+    </ul>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-ghost" onclick="goTo(0)">← Back</button>
+    <button class="btn btn-primary" onclick="markDone(1)">Done → Next Module ▶</button>
+  </div>
+</div>
+
+<!-- ======= MODULE 2: INTERFACE ======= -->
+<div class="module" id="mod-2">
+  <div class="module-header">
+    <div class="module-day-tag">📅 Day 1 · Module 2</div>
+    <div class="module-title">Jira Interface Overview</div>
+    <div class="module-desc">Learn every part of the Jira interface so you can navigate like a pro from day one.</div>
+  </div>
+
+  <h3>Main Navigation Areas</h3>
+  <div class="card-grid">
+    <div class="card">
+      <h4>🧭 Top Navigation Bar</h4>
+      <p><strong>Your Work</strong> — issues assigned to you.<br><strong>Projects</strong> — all your projects.<br><strong>Filters</strong> — saved JQL searches.<br><strong>Dashboards</strong> — custom views.<br><strong>People</strong> — your team.</p>
+    </div>
+    <div class="card">
+      <h4>📌 Left Project Sidebar</h4>
+      <p><strong>Board</strong> — visual kanban/scrum board.<br><strong>Backlog</strong> — all unstarted work.<br><strong>Roadmap</strong> — epic-level timeline.<br><strong>Reports</strong> — charts & analytics.<br><strong>Project Settings</strong> — configure everything.</p>
+    </div>
+    <div class="card">
+      <h4>🎯 Board View</h4>
+      <p>Your main workspace. Shows all issues for the active sprint in columns (To Do, In Progress, Done). Drag cards between columns to update status.</p>
+    </div>
+    <div class="card">
+      <h4>📋 Backlog View</h4>
+      <p>Shows all sprints and the backlog. Drag issues into sprints. Start/complete sprints from here. Estimate story points.</p>
+    </div>
+  </div>
+
+  <h3>Issue Detail View</h3>
+  <p>Click any issue card to open its detail panel. Here's what you'll see:</p>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px;">
+      <div>
+        <p>📌 <strong>Issue Key</strong> — e.g. <code style="color:var(--accent2)">FRESH-42</code></p>
+        <p>📝 <strong>Summary</strong> — one-line title</p>
+        <p>📄 <strong>Description</strong> — full details, acceptance criteria</p>
+        <p>🔗 <strong>Linked Issues</strong> — blocks / is blocked by</p>
+        <p>💬 <strong>Comments</strong> — team discussion</p>
+      </div>
+      <div>
+        <p>👤 <strong>Assignee</strong> — who's doing it</p>
+        <p>📊 <strong>Status</strong> — current workflow state</p>
+        <p>⚡ <strong>Priority</strong> — Critical/High/Medium/Low</p>
+        <p>🏃 <strong>Sprint</strong> — which sprint it's in</p>
+        <p>🎯 <strong>Story Points</strong> — effort estimate</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-icon">🏋️</div>
+      <div class="exercise-title">Exercise 2.1 — Explore the Interface</div>
+    </div>
+    <ul>
+      <li>In your FreshCart project, visit every section in the left sidebar</li>
+      <li>Create a dummy issue and open its detail view — find all the fields mentioned above</li>
+      <li>Try changing the issue status by dragging it on the Board view</li>
+      <li>Find where to set <strong>Story Points</strong> on an issue</li>
+    </ul>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-ghost" onclick="goTo(1)">← Back</button>
+    <button class="btn btn-primary" onclick="markDone(2)">Done → Next Module ▶</button>
+  </div>
+</div>
+
+<!-- ======= MODULE 3: PROJECT TYPES ======= -->
+<div class="module" id="mod-3">
+  <div class="module-header">
+    <div class="module-day-tag">📅 Day 1 · Module 3</div>
+    <div class="module-title">Project Types — Scrum vs Kanban</div>
+    <div class="module-desc">Choose the right project type for your team. Both have different workflows and use cases.</div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card" style="border-color:rgba(37,99,235,.4);">
+      <div class="card-icon">🏃</div>
+      <h4>Scrum Project</h4>
+      <p><strong>Best for:</strong> Feature development teams with planned releases.</p>
+      <p>Work is done in fixed <strong>sprints</strong> (usually 2 weeks). Team plans work at the start of each sprint and reviews at the end. Has a Backlog, Sprint Board, and Velocity Reports.</p>
+      <p style="margin-top:8px;color:var(--green);">✔ FreshCart uses Scrum</p>
+    </div>
+    <div class="card" style="border-color:rgba(139,92,246,.4);">
+      <div class="card-icon">🔄</div>
+      <h4>Kanban Project</h4>
+      <p><strong>Best for:</strong> Support teams, ops teams, continuous flow work.</p>
+      <p>No sprints — work flows continuously. Focus is on limiting WIP (Work In Progress) and cycle time. Items move through columns as they're worked on.</p>
+      <p style="margin-top:8px;color:var(--accent2);">✔ FreshCart DevOps team uses Kanban</p>
+    </div>
+  </div>
+
+  <h3>Key Differences</h3>
+  <table>
+    <tr><th>Feature</th><th>Scrum</th><th>Kanban</th></tr>
+    <tr><td>Time-boxing</td><td>Yes — fixed sprints (1-4 weeks)</td><td>No — continuous flow</td></tr>
+    <tr><td>Planning meetings</td><td>Sprint Planning, Retros, Reviews</td><td>Minimal — ad hoc</td></tr>
+    <tr><td>Backlog</td><td>Yes — sprint backlog + product backlog</td><td>Yes — but no sprint</td></tr>
+    <tr><td>WIP limits</td><td>Optional</td><td>Core concept</td></tr>
+    <tr><td>Velocity tracking</td><td>Yes</td><td>No (uses cycle time instead)</td></tr>
+    <tr><td>Best for</td><td>Feature dev, product teams</td><td>Support, maintenance, ops</td></tr>
+  </table>
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-icon">🏋️</div>
+      <div class="exercise-title">Exercise 3.1 — Pick Your Project Type</div>
+    </div>
+    <ul>
+      <li>Confirm your FreshCart project is set to <strong>Scrum</strong> (check Project Settings → Details)</li>
+      <li>Create a second project called <strong>"FreshCart-Ops"</strong> using <strong>Kanban</strong></li>
+      <li>Compare the sidebars — notice Kanban has no Backlog tab</li>
+      <li>Add 3 test issues to each and see how the boards differ</li>
+    </ul>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-ghost" onclick="goTo(2)">← Back</button>
+    <button class="btn btn-primary" onclick="markDone(3)">Done → Next Module ▶</button>
+  </div>
+</div>
+
+<!-- ======= MODULE 4: ISSUE TYPES ======= -->
+<div class="module" id="mod-4">
+  <div class="module-header">
+    <div class="module-day-tag">📅 Day 2 · Module 4</div>
+    <div class="module-title">Issue Types — Epic, Story, Task, Bug</div>
+    <div class="module-desc">Learn how to structure work using Jira's hierarchy of issue types.</div>
+  </div>
+
+  <h3>The Issue Hierarchy</h3>
+  <p>Jira organizes work in a parent-child hierarchy. Large features break down into smaller, manageable chunks:</p>
+
+  <div class="project-tree">
+    <div class="tree-epic">🟣 EPIC — Large feature (weeks/months of work)</div>
+    <div class="tree-story">🟢 Story — User-facing feature (a few days)</div>
+    <div class="tree-task">🔵 Task — Technical work item (hours to 1 day)</div>
+    <div class="tree-task">🔵 Task — Another technical step</div>
+    <div class="tree-bug">🔴 Bug — Something broken (fix ASAP)</div>
+    <div class="tree-story" style="margin-top:8px;">🟢 Story — Another user feature</div>
+    <div class="tree-task">🔵 Subtask — Smaller chunk of a story</div>
+  </div>
+
+  <h3>Issue Types in Detail</h3>
+
+  <div class="card" style="margin-bottom:12px;">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+      <span class="issue-badge epic">🟣 EPIC</span>
+      <span style="font-size:13px;color:var(--muted);">Large feature or initiative</span>
+    </div>
+    <p><strong>FreshCart Example:</strong> "User Authentication System" or "Shopping Cart Feature" or "Checkout & Payment"</p>
+    <p>An epic might span 2-4 sprints. It contains multiple stories. You can view epics on the Roadmap view in Jira.</p>
+    <p style="color:var(--muted);font-size:12px;">Fields: Name, Color, Start Date, Due Date, Goal</p>
+  </div>
+
+  <div class="card" style="margin-bottom:12px;">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+      <span class="issue-badge story">🟢 STORY</span>
+      <span style="font-size:13px;color:var(--muted);">A user-facing feature, told from user perspective</span>
+    </div>
+    <p><strong>Format:</strong> "As a [user], I want to [action] so that [benefit]"</p>
+    <p><strong>FreshCart Example:</strong> "As a customer, I want to add items to my cart so that I can purchase multiple products at once."</p>
+    <p>Stories have <strong>Acceptance Criteria</strong> — the "definition of done" that QA tests against.</p>
+    <p style="color:var(--muted);font-size:12px;">Typically 1–8 story points. Completed in 1 sprint.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:12px;">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+      <span class="issue-badge task">🔵 TASK</span>
+      <span style="font-size:13px;color:var(--muted);">Technical or non-feature work</span>
+    </div>
+    <p><strong>FreshCart Examples:</strong></p>
+    <p>• "Set up PostgreSQL database schema for products table"<br>• "Write unit tests for cart service"<br>• "Deploy backend to AWS EC2"</p>
+    <p>Tasks are often technical work that doesn't directly map to a user feature.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:12px;">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+      <span class="issue-badge bug">🔴 BUG</span>
+      <span style="font-size:13px;color:var(--muted);">Something broken that needs fixing</span>
+    </div>
+    <p><strong>FreshCart Example:</strong> "Cart total shows wrong price when discount is applied" or "Login page crashes on Safari mobile"</p>
+    <p>Bugs include: Steps to reproduce, Expected behavior, Actual behavior, Screenshots, Environment (browser/OS/version).</p>
+    <p style="color:var(--red);font-size:12px;">Critical bugs often get pulled into the current sprint immediately.</p>
+  </div>
+
+  <h3>FreshCart Project Structure</h3>
+  <div class="project-tree">
+    <div class="tree-label">🛒 FRESHCART PROJECT</div>
+    <br>
+    <div class="tree-epic">🟣 EPIC: User Authentication (FRESH-1)</div>
+    <div class="tree-story">🟢 STORY: User Registration (FRESH-10)</div>
+    <div class="tree-task">🔵 TASK: Create /register API endpoint (FRESH-11)</div>
+    <div class="tree-task">🔵 TASK: Build registration form UI (FRESH-12)</div>
+    <div class="tree-story">🟢 STORY: User Login with JWT (FRESH-13)</div>
+    <div class="tree-task">🔵 TASK: Implement JWT token generation (FRESH-14)</div>
+    <div class="tree-bug">🔴 BUG: JWT token expires too early on mobile (FRESH-15)</div>
+    <br>
+    <div class="tree-epic">🟣 EPIC: Product Catalog (FRESH-2)</div>
+    <div class="tree-story">🟢 STORY: Browse product categories (FRESH-20)</div>
+    <div class="tree-story">🟢 STORY: Search products with filters (FRESH-21)</div>
+    <div class="tree-task">🔵 TASK: Implement Elasticsearch for search (FRESH-22)</div>
+    <br>
+    <div class="tree-epic">🟣 EPIC: Shopping Cart (FRESH-3)</div>
+    <div class="tree-story">🟢 STORY: Add/remove items from cart (FRESH-30)</div>
+    <div class="tree-story">🟢 STORY: Apply promo codes (FRESH-31)</div>
+    <div class="tree-bug">🔴 BUG: Cart count badge not updating in real-time (FRESH-32)</div>
+    <br>
+    <div class="tree-epic">🟣 EPIC: Checkout & Payment (FRESH-4)</div>
+    <div class="tree-story">🟢 STORY: Stripe payment integration (FRESH-40)</div>
+    <div class="tree-story">🟢 STORY: Order confirmation email (FRESH-41)</div>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-icon">🏋️</div>
+      <div class="exercise-title">Exercise 4.1 — Create the FreshCart Structure</div>
+    </div>
+    <ul>
+      <li>In your FreshCart project, create 3 Epics: "User Authentication", "Product Catalog", "Shopping Cart"</li>
+      <li>Under "User Authentication" epic, create 2 Stories with proper user-story format</li>
+      <li>Break each story into 2-3 Tasks</li>
+      <li>Create 1 Bug issue with: steps to reproduce, expected vs actual behavior</li>
+      <li>Link the bug to the relevant Story using "relates to"</li>
+    </ul>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-ghost" onclick="goTo(3)">← Back</button>
+    <button class="btn btn-primary" onclick="markDone(4)">Done → Next Module ▶</button>
+  </div>
+</div>
+
+<!-- ======= MODULE 5: CREATING ISSUES ======= -->
+<div class="module" id="mod-5">
+  <div class="module-header">
+    <div class="module-day-tag">📅 Day 2 · Module 5</div>
+    <div class="module-title">Creating & Managing Issues</div>
+    <div class="module-desc">Learn to create well-written issues that your whole team can act on.</div>
+  </div>
+
+  <h3>Creating a Great Issue</h3>
+  <p>A well-written issue saves hours of back-and-forth. Here's what a perfect FreshCart story looks like:</p>
+
+  <div class="card">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:12px;line-height:2;">
+      <div><span style="color:var(--muted);">Issue Type:</span> <span class="issue-badge story">🟢 Story</span></div>
+      <div><span style="color:var(--muted);">Key:</span> <span style="color:var(--accent2);">FRESH-30</span></div>
+      <div><span style="color:var(--muted);">Summary:</span> <span style="color:#fff;">As a customer, I want to add items to my cart so I can buy multiple products</span></div>
+      <div><span style="color:var(--muted);">Epic Link:</span> <span style="color:#a78bfa;">🟣 Shopping Cart</span></div>
+      <div><span style="color:var(--muted);">Assignee:</span> <span style="color:#fff;">Rahul Sharma (Frontend Dev)</span></div>
+      <div><span style="color:var(--muted);">Story Points:</span> <span style="color:#fff;">5</span></div>
+      <div><span style="color:var(--muted);">Priority:</span> <span style="color:#f59e0b;">⚡ High</span></div>
+      <div><span style="color:var(--muted);">Sprint:</span> <span style="color:#fff;">FreshCart Sprint 3</span></div>
+      <br>
+      <div style="color:var(--muted);">Description:</div>
+      <div style="color:#e2e8f0;padding-left:16px;">
+        <div><strong>User Story:</strong></div>
+        <div>As a logged-in customer, I want to add products to my shopping cart</div>
+        <div>so that I can review and purchase multiple items in one order.</div>
+        <br>
+        <div><strong>Acceptance Criteria:</strong></div>
+        <div>✓ "Add to Cart" button visible on product cards and product detail page</div>
+        <div>✓ Cart icon in header shows item count badge</div>
+        <div>✓ Toast notification appears on successful add</div>
+        <div>✓ Cart persists after page refresh (localStorage)</div>
+        <div>✓ Duplicate items increase quantity, not add new row</div>
+        <br>
+        <div><strong>Out of Scope:</strong> Payment processing (handled in FRESH-40)</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Issue Fields You Must Know</h3>
+  <table>
+    <tr><th>Field</th><th>Purpose</th><th>FreshCart Example</th></tr>
+    <tr><td><strong>Summary</strong></td><td>Short, clear title</td><td>"Add item to cart button on product page"</td></tr>
+    <tr><td><strong>Description</strong></td><td>Full details + acceptance criteria</td><td>User story format + ACs + edge cases</td></tr>
+    <tr><td><strong>Assignee</strong></td><td>Who does the work</td><td>Rahul Sharma (Frontend)</td></tr>
+    <tr><td><strong>Priority</strong></td><td>Urgency level</td><td>High (needed in Sprint 3)</td></tr>
+    <tr><td><strong>Story Points</strong></td><td>Effort estimate (not hours)</td><td>5 (moderate complexity)</td></tr>
+    <tr><td><strong>Labels</strong></td><td>Categorize for filtering</td><td>frontend, cart, ux</td></tr>
+    <tr><td><strong>Components</strong></td><td>Area of the codebase</td><td>Frontend, API, Database</td></tr>
+    <tr><td><strong>Epic Link</strong></td><td>Parent epic</td><td>Shopping Cart epic</td></tr>
+    <tr><td><strong>Sprint</strong></td><td>Which sprint to work in</td><td>FreshCart Sprint 3</td></tr>
+  </table>
+
+  <h3>Story Points Explained</h3>
+  <p>Story points measure <strong>effort and complexity</strong>, not hours. Teams typically use Fibonacci numbers: 1, 2, 3, 5, 8, 13. Use this as a guide:</p>
+  <div class="card-grid cols3">
+    <div class="card"><h4>1–2 Points</h4><p>Trivial. Copy change, small CSS fix, config update.</p></div>
+    <div class="card"><h4>3–5 Points</h4><p>Standard feature. One API endpoint + UI component.</p></div>
+    <div class="card"><h4>8–13 Points</h4><p>Complex. Multiple services, lots of edge cases. Consider splitting.</p></div>
+  </div>
+
+  <h3>Managing Issues — Key Actions</h3>
+  <div class="card-grid">
+    <div class="card"><h4>🔗 Link Issues</h4><p><strong>Blocks / Blocked by:</strong> FRESH-14 blocks FRESH-13 (need JWT before login works)<br><strong>Relates to:</strong> Bug FRESH-32 relates to FRESH-30</p></div>
+    <div class="card"><h4>📎 Attachments</h4><p>Add screenshots, wireframes, design files, error logs. Essential for bugs — always attach screenshots.</p></div>
+    <div class="card"><h4>💬 Comments</h4><p>Use @mentions to notify teammates. Keep discussion in Jira, not Slack, so context stays with the issue.</p></div>
+    <div class="card"><h4>📜 Activity Log</h4><p>Every change is logged. See who changed status, when story points changed, all history.</p></div>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-icon">🏋️</div>
+      <div class="exercise-title">Exercise 5.1 — Write Professional Issues</div>
+    </div>
+    <ul>
+      <li>Create a Story for <strong>"User Login with Email & Password"</strong> using the full template above (user story + acceptance criteria)</li>
+      <li>Create a Bug: <strong>"Cart total incorrect when applying 10% discount"</strong> — include steps to reproduce, expected vs actual behavior</li>
+      <li>Link the bug as "relates to" the Shopping Cart epic</li>
+      <li>Set story points, priority, and assignee on all issues you've created</li>
+      <li>Add a comment on one issue with an @mention</li>
+    </ul>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-ghost" onclick="goTo(4)">← Back</button>
+    <button class="btn btn-primary" onclick="markDone(5)">Done → Next Module ▶</button>
+  </div>
+</div>
+
+<!-- ======= MODULE 6: BOARDS & WORKFLOWS ======= -->
+<div class="module" id="mod-6">
+  <div class="module-header">
+    <div class="module-day-tag">📅 Day 3 · Module 6</div>
+    <div class="module-title">Boards & Workflows</div>
+    <div class="module-desc">Visualize your work and customize how issues move through your development process.</div>
+  </div>
+
+  <h3>The Scrum Board — FreshCart Sprint 3</h3>
+  <p>The board shows the current sprint's issues organized in columns. Each column = a workflow status.</p>
+
+  <div class="jira-board">
+    <div class="board-col">
+      <div class="board-col-header">TO DO <span style="color:var(--muted);">4</span></div>
+      <div class="board-card">
+        <div class="board-card-id">FRESH-31</div>
+        <div class="board-card-title">Apply promo codes at checkout</div>
+        <div class="board-card-footer">
+          <div class="avatar" style="background:#8b5cf6;">RS</div>
+          <div class="priority-dot med"></div>
+        </div>
+      </div>
+      <div class="board-card">
+        <div class="board-card-id">FRESH-22</div>
+        <div class="board-card-title">Implement product search filters</div>
+        <div class="board-card-footer">
+          <div class="avatar" style="background:#2563eb;">AK</div>
+          <div class="priority-dot high"></div>
+        </div>
+      </div>
+    </div>
+    <div class="board-col">
+      <div class="board-col-header">IN PROGRESS <span style="color:var(--muted);">3</span></div>
+      <div class="board-card" style="border-color:rgba(37,99,235,.4);">
+        <div class="board-card-id">FRESH-30</div>
+        <div class="board-card-title">Add/remove items from cart</div>
+        <div class="board-card-footer">
+          <div class="avatar" style="background:#10b981;">PV</div>
+          <div class="priority-dot high"></div>
+        </div>
+      </div>
+      <div class="board-card" style="border-color:rgba(37,99,235,.4);">
+        <div class="board-card-id">FRESH-14</div>
+        <div class="board-card-title">JWT token generation endpoint</div>
+        <div class="board-card-footer">
+          <div class="avatar" style="background:#f59e0b;">MK</div>
+          <div class="priority-dot high"></div>
+        </div>
+      </div>
+    </div>
+    <div class="board-col">
+      <div class="board-col-header">IN REVIEW <span style="color:var(--muted);">2</span></div>
+      <div class="board-card" style="border-color:rgba(139,92,246,.3);">
+        <div class="board-card-id">FRESH-12</div>
+        <div class="board-card-title">Registration form UI component</div>
+        <div class="board-card-footer">
+          <div class="avatar" style="background:#ef4444;">NJ</div>
+          <div class="priority-dot low"></div>
+        </div>
+      </div>
+    </div>
+    <div class="board-col">
+      <div class="board-col-header">DONE <span style="color:var(--green);">6</span></div>
+      <div class="board-card" style="opacity:.6;">
+        <div class="board-card-id">FRESH-11</div>
+        <div class="board-card-title">/register API endpoint</div>
+        <div class="board-card-footer">
+          <div class="done-badge">✓</div>
+        </div>
+      </div>
+      <div class="board-card" style="opacity:.6;">
+        <div class="board-card-id">FRESH-10</div>
+        <div class="board-card-title">User registration flow</div>
+        <div class="board-card-footer">
+          <div class="done-badge">✓</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Workflows — How Issues Move</h3>
+  <p>A <strong>workflow</strong> defines the possible statuses an issue can have and the transitions between them. You can customize this in Project Settings.</p>
+
+  <h4>Default Developer Workflow</h4>
+  <div class="workflow">
+    <div class="wf-step start">📋 To Do</div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">💻 In Progress</div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">🔍 In Review</div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">🧪 In Testing</div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step end">✅ Done</div>
+  </div>
+
+  <h4>FreshCart Custom Workflow</h4>
+  <div class="workflow">
+    <div class="wf-step start">📋 Backlog</div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">🎯 Selected for Dev</div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">💻 In Progress</div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">🔍 Code Review</div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">🚀 Staging</div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step end">✅ Done</div>
+  </div>
+
+  <h3>Configuring Your Workflow</h3>
+  <p>Go to <strong>Project Settings → Workflow</strong> to add/remove statuses and set transition rules (e.g., only QA can move to Done).</p>
+  <div class="card-grid">
+    <div class="card"><h4>📊 Board Configuration</h4><p>Map workflow statuses to board columns. Multiple statuses can appear in one column (e.g., Code Review + Staging both map to "Review" column).</p></div>
+    <div class="card"><h4>🔒 Transition Rules</h4><p>Restrict who can move issues between statuses. Only QA engineers can transition to "Done", only leads can reopen issues.</p></div>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-icon">🏋️</div>
+      <div class="exercise-title">Exercise 6.1 — Customize Your Board</div>
+    </div>
+    <ul>
+      <li>In FreshCart, add a new column <strong>"In Review"</strong> to your Scrum board</li>
+      <li>Go to Project Settings → Workflow and add a <strong>"Code Review"</strong> status</li>
+      <li>Move 2 issues to "In Progress" and 1 to "In Review" by dragging</li>
+      <li>Configure your board columns to match the FreshCart custom workflow above</li>
+    </ul>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-ghost" onclick="goTo(5)">← Back</button>
+    <button class="btn btn-primary" onclick="markDone(6)">Done → Next Module ▶</button>
+  </div>
+</div>
+
+<!-- ======= MODULE 7: SPRINT MANAGEMENT ======= -->
+<div class="module" id="mod-7">
+  <div class="module-header">
+    <div class="module-day-tag">📅 Day 4 · Module 7</div>
+    <div class="module-title">Sprint Management</div>
+    <div class="module-desc">Run efficient sprints using Jira's sprint planning and tracking tools.</div>
+  </div>
+
+  <h3>What is a Sprint?</h3>
+  <p>A sprint is a fixed time period (usually 2 weeks) where the team commits to completing a set of issues. At the end, the team ships working software and holds a retrospective.</p>
+
+  <h3>Sprint Lifecycle</h3>
+  <div class="workflow">
+    <div class="wf-step start">📅 Sprint Planning</div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">💻 Development</div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">📊 Daily Standups</div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">🎯 Sprint Review</div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step end">🔄 Retrospective</div>
+  </div>
+
+  <h3>FreshCart Sprint Dashboard</h3>
+
+  <div class="sprint-bar">
+    <div class="sprint-header">
+      <div class="sprint-name">🏃 Sprint 3 — Shopping Cart & Auth</div>
+      <div class="sprint-dates">Mar 4 – Mar 17, 2025</div>
+    </div>
+    <div class="sprint-progress"><div class="sprint-fill" style="width:65%;"></div></div>
+    <div class="sprint-stats">
+      <div class="sprint-stat">Total: <span>34 pts</span></div>
+      <div class="sprint-stat">Completed: <span>22 pts</span></div>
+      <div class="sprint-stat">Remaining: <span>12 pts</span></div>
+      <div class="sprint-stat">Days Left: <span>5</span></div>
+      <div class="sprint-stat">Velocity: <span>65%</span></div>
+    </div>
+  </div>
+
+  <div class="sprint-bar">
+    <div class="sprint-header">
+      <div class="sprint-name">📋 Sprint 2 — Product Catalog (Completed)</div>
+      <div class="sprint-dates">Feb 18 – Mar 3, 2025</div>
+    </div>
+    <div class="sprint-progress"><div class="sprint-fill" style="width:92%;background:linear-gradient(90deg,#10b981,#06b6d4);"></div></div>
+    <div class="sprint-stats">
+      <div class="sprint-stat">Total: <span>28 pts</span></div>
+      <div class="sprint-stat">Completed: <span>26 pts</span></div>
+      <div class="sprint-stat">Velocity: <span>93%</span></div>
+    </div>
+  </div>
+
+  <h3>Running a Sprint in Jira</h3>
+  <table>
+    <tr><th>Step</th><th>What to Do in Jira</th><th>Who</th></tr>
+    <tr><td>1. Plan Sprint</td><td>Go to Backlog → Drag issues into Sprint → Set sprint goal</td><td>Product Owner + Team</td></tr>
+    <tr><td>2. Start Sprint</td><td>Click "Start Sprint" → Set start/end dates</td><td>Scrum Master</td></tr>
+    <tr><td>3. Daily Update</td><td>Dev moves issue from "To Do" → "In Progress" on board</td><td>Each Developer</td></tr>
+    <tr><td>4. Track Progress</td><td>View Burndown Chart → Reports → Burndown Chart</td><td>Scrum Master / PM</td></tr>
+    <tr><td>5. Complete Sprint</td><td>Click "Complete Sprint" → Move incomplete issues to backlog/next sprint</td><td>Scrum Master</td></tr>
+  </table>
+
+  <h3>Sprint Planning Tips</h3>
+  <div class="card-grid">
+    <div class="card"><h4>📐 Velocity Rule</h4><p>Don't plan more than the team's <strong>average velocity</strong> (story points completed in last 3 sprints). FreshCart's velocity is 28 pts, so plan 26-30 pts per sprint.</p></div>
+    <div class="card"><h4>🎯 Sprint Goal</h4><p>Always set a Sprint Goal. Example: <em>"By end of sprint, users can add items to cart and view their cart."</em> This keeps the team focused.</p></div>
+    <div class="card"><h4>⚠️ Buffer Rule</h4><p>Leave 10-15% capacity for unexpected bugs and incidents. Don't fill the sprint 100% — things always come up.</p></div>
+    <div class="card"><h4>🔄 Carry-over</h4><p>If an issue isn't done when the sprint ends, Jira will ask where to put it. Best practice: move to top of backlog and bring it into the next sprint first.</p></div>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-icon">🏋️</div>
+      <div class="exercise-title">Exercise 7.1 — Run a Sprint</div>
+    </div>
+    <ul>
+      <li>In your FreshCart Backlog, create a Sprint called <strong>"Sprint 1 — Authentication"</strong></li>
+      <li>Drag 4-6 issues from the backlog into Sprint 1 (aim for ~20 story points)</li>
+      <li>Set a Sprint Goal: "Users can register and log in by end of sprint"</li>
+      <li>Click <strong>Start Sprint</strong> and set dates (today to 2 weeks from now)</li>
+      <li>Move 2 issues to "In Progress" on the board to simulate development</li>
+      <li>Visit Reports → Burndown Chart and observe the chart</li>
+    </ul>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-ghost" onclick="goTo(6)">← Back</button>
+    <button class="btn btn-primary" onclick="markDone(7)">Done → Next Module ▶</button>
+  </div>
+</div>
+
+<!-- ======= MODULE 8: BACKLOG ======= -->
+<div class="module" id="mod-8">
+  <div class="module-header">
+    <div class="module-day-tag">📅 Day 4 · Module 8</div>
+    <div class="module-title">Backlog Management</div>
+    <div class="module-desc">Learn to maintain a healthy, prioritized backlog that keeps your team productive.</div>
+  </div>
+
+  <h3>What is the Backlog?</h3>
+  <p>The backlog is a <strong>prioritized list of all future work</strong> for the project. The top items are highest priority and most refined. Items at the bottom may be vague ideas that haven't been estimated yet.</p>
+
+  <h3>Backlog Grooming (Refinement)</h3>
+  <p>A regular meeting (usually 1 hour per week) where the team reviews, estimates, and prioritizes backlog items so they're ready for the next sprint. Also called <strong>Backlog Refinement</strong>.</p>
+
+  <div class="card-grid">
+    <div class="card"><h4>✅ Ready for Sprint</h4><p>Issue has: clear description, acceptance criteria, story point estimate, no blockers. These are at the top of the backlog.</p></div>
+    <div class="card"><h4>🔄 Needs Refinement</h4><p>Issue exists but needs more detail. Missing acceptance criteria or estimate. Product Owner will refine these in grooming.</p></div>
+    <div class="card"><h4>💡 Idea / Placeholder</h4><p>Rough idea, no detail yet. Lives at bottom of backlog. Will be refined or removed later.</p></div>
+    <div class="card"><h4>🚫 Won't Do</h4><p>Issue decided not to build. Change status to "Won't Do" or delete. Keep it if you want a record.</p></div>
+  </div>
+
+  <h3>FreshCart Backlog Priority Order</h3>
+  <div class="code-block">
+    <div class="lang">Backlog</div>
+    <div class="code-line">Sprint 1 (Active) ━━━━━━━━━━━━━━━━━━━━━━━━━</div>
+    <div>  FRESH-10 | 🟢 User Registration          | 5 pts | ✅ Done</div>
+    <div>  FRESH-11 | 🔵 /register API endpoint      | 3 pts | ✅ Done</div>
+    <div>  FRESH-13 | 🟢 User Login with JWT         | 5 pts | 💻 In Progress</div>
+    <div class="code-line">Sprint 2 (Planned) ━━━━━━━━━━━━━━━━━━━━━━━━━</div>
+    <div>  FRESH-20 | 🟢 Browse product categories   | 3 pts | 📋 To Do</div>
+    <div>  FRESH-21 | 🟢 Search products             | 8 pts | 📋 To Do</div>
+    <div>  FRESH-22 | 🔵 Elasticsearch setup         | 5 pts | 📋 To Do</div>
+    <div class="code-line">Backlog ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</div>
+    <div>  FRESH-30 | 🟢 Add items to cart           | 5 pts | 📋 Backlog</div>
+    <div>  FRESH-31 | 🟢 Apply promo codes           | 3 pts | 📋 Backlog</div>
+    <div>  FRESH-40 | 🟢 Stripe payment integration | 13 pts | 📋 Backlog</div>
+    <div>  FRESH-50 | 💡 Admin dashboard            | ? pts | 📋 Backlog</div>
+  </div>
+
+  <h3>Backlog Best Practices</h3>
+  <table>
+    <tr><th>Practice</th><th>Why It Matters</th></tr>
+    <tr><td>Keep top 10 items sprint-ready</td><td>Team can always pull work into the next sprint without delays</td></tr>
+    <tr><td>Estimate before adding to sprint</td><td>Prevents over-committing — you know how much work fits</td></tr>
+    <tr><td>Regular pruning</td><td>Delete or archive stale issues older than 6 months if still unestimated</td></tr>
+    <tr><td>One owner per backlog</td><td>Product Owner owns priority. Chaos happens when everyone reprioritizes</td></tr>
+    <tr><td>Epics on the Roadmap</td><td>Use Jira Roadmap to see backlog items grouped by epic and timeline</td></tr>
+  </table>
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-icon">🏋️</div>
+      <div class="exercise-title">Exercise 8.1 — Groom Your Backlog</div>
+    </div>
+    <ul>
+      <li>In your FreshCart Backlog, add 10+ issues across all 4 epics</li>
+      <li>Estimate story points on each (use Backlog view → click issue → set Story Points)</li>
+      <li>Reorder the backlog by dragging — highest priority at the top</li>
+      <li>Create Sprint 2 and drag the top 6 estimated issues into it (aim for ~28 pts)</li>
+      <li>Leave at least 5 items in the Backlog section (not in any sprint)</li>
+    </ul>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-ghost" onclick="goTo(7)">← Back</button>
+    <button class="btn btn-primary" onclick="markDone(8)">Done → Next Module ▶</button>
+  </div>
+</div>
+
+<!-- ======= MODULE 9: JQL ======= -->
+<div class="module" id="mod-9">
+  <div class="module-header">
+    <div class="module-day-tag">📅 Day 5 · Module 9</div>
+    <div class="module-title">JQL — Jira Query Language</div>
+    <div class="module-desc">Write powerful searches to find exactly the issues you need. A must-know skill for every developer.</div>
+  </div>
+
+  <h3>What is JQL?</h3>
+  <p>JQL (Jira Query Language) is SQL for Jira. It lets you write queries to find issues based on any field. Access it via the search bar → switch to "Advanced" mode.</p>
+
+  <h3>JQL Syntax</h3>
+  <div class="code-block">
+    <div class="lang">JQL</div>
+    <div><span class="code-key">field</span> <span class="code-op">operator</span> <span class="code-val">value</span> <span class="code-comment">AND/OR</span> <span class="code-key">field</span> <span class="code-op">operator</span> <span class="code-val">value</span></div>
+    <br>
+    <div class="code-comment">-- Examples:</div>
+    <div><span class="code-key">project</span> <span class="code-op">=</span> <span class="code-val">FRESH</span> <span class="code-comment">AND</span> <span class="code-key">issuetype</span> <span class="code-op">=</span> <span class="code-val">Bug</span></div>
+  </div>
+
+  <h3>Common Operators</h3>
+  <table>
+    <tr><th>Operator</th><th>Meaning</th><th>Example</th></tr>
+    <tr><td><code>=</code></td><td>Equals</td><td><code>status = "In Progress"</code></td></tr>
+    <tr><td><code>!=</code></td><td>Not equals</td><td><code>assignee != currentUser()</code></td></tr>
+    <tr><td><code>IN</code></td><td>In a list</td><td><code>status IN ("To Do", "In Progress")</code></td></tr>
+    <tr><td><code>NOT IN</code></td><td>Not in list</td><td><code>issuetype NOT IN (Sub-task)</code></td></tr>
+    <tr><td><code>~</code></td><td>Contains (text)</td><td><code>summary ~ "cart"</code></td></tr>
+    <tr><td><code>></code> <code>&lt;</code></td><td>Greater/Less than</td><td><code>created > -7d</code></td></tr>
+    <tr><td><code>IS EMPTY</code></td><td>Field is empty</td><td><code>assignee IS EMPTY</code></td></tr>
+    <tr><td><code>ORDER BY</code></td><td>Sort results</td><td><code>ORDER BY created DESC</code></td></tr>
+  </table>
+
+  <h3>Real JQL Examples for FreshCart</h3>
+
+  <div class="jql-example">
+    <div class="jql-query">project = FRESH AND assignee = currentUser() AND status != Done ORDER BY priority DESC</div>
+    <div class="jql-desc">🔵 All open issues assigned to ME in FreshCart, sorted by priority. Use this every morning!</div>
+  </div>
+
+  <div class="jql-example">
+    <div class="jql-query">project = FRESH AND issuetype = Bug AND priority IN (Critical, High) AND status != Done</div>
+    <div class="jql-desc">🔴 All unresolved Critical and High bugs — your fire-fighting list</div>
+  </div>
+
+  <div class="jql-example">
+    <div class="jql-query">project = FRESH AND sprint in openSprints() AND status = "In Progress"</div>
+    <div class="jql-desc">🏃 Everything currently being worked on in the active sprint</div>
+  </div>
+
+  <div class="jql-example">
+    <div class="jql-query">project = FRESH AND created >= -7d ORDER BY created DESC</div>
+    <div class="jql-desc">📅 All issues created in the last 7 days — spot new work or bugs quickly</div>
+  </div>
+
+  <div class="jql-example">
+    <div class="jql-query">project = FRESH AND sprint in openSprints() AND status = "To Do" AND assignee IS EMPTY</div>
+    <div class="jql-desc">⚠️ Unassigned issues in the active sprint — someone needs to own these!</div>
+  </div>
+
+  <div class="jql-example">
+    <div class="jql-query">project = FRESH AND "Epic Link" = FRESH-3 ORDER BY status ASC</div>
+    <div class="jql-desc">🟣 All issues under the Shopping Cart epic (FRESH-3)</div>
+  </div>
+
+  <div class="jql-example">
+    <div class="jql-query">project = FRESH AND issuetype = Story AND storyPoints > 8</div>
+    <div class="jql-desc">📏 Stories that are too large and should probably be split (> 8 points)</div>
+  </div>
+
+  <div class="jql-example">
+    <div class="jql-query">project = FRESH AND status changed to Done after -14d BY currentUser()</div>
+    <div class="jql-desc">✅ Issues I completed in the last 2 weeks — great for standups and performance reviews</div>
+  </div>
+
+  <h3>Saving JQL Filters</h3>
+  <p>Run a JQL query → click <strong>"Save as"</strong> → name it → it appears under <strong>Filters</strong> in the top nav. Share saved filters with your team.</p>
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-icon">🏋️</div>
+      <div class="exercise-title">Exercise 9.1 — Write & Save JQL Queries</div>
+    </div>
+    <ul>
+      <li>Open Jira search → switch to Advanced mode</li>
+      <li>Find all bugs in FreshCart with High or Critical priority</li>
+      <li>Find all issues in the current sprint that are unassigned</li>
+      <li>Find all issues in the Shopping Cart epic</li>
+      <li>Save your most useful query as <strong>"My Daily Dashboard"</strong></li>
+      <li>Try using the <code>ORDER BY updated DESC</code> clause to sort results</li>
+    </ul>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-ghost" onclick="goTo(8)">← Back</button>
+    <button class="btn btn-primary" onclick="markDone(9)">Done → Next Module ▶</button>
+  </div>
+</div>
+
+<!-- ======= MODULE 10: REPORTS ======= -->
+<div class="module" id="mod-10">
+  <div class="module-header">
+    <div class="module-day-tag">📅 Day 5 · Module 10</div>
+    <div class="module-title">Reports & Dashboards</div>
+    <div class="module-desc">Track your team's progress and share insights using Jira's built-in reports and custom dashboards.</div>
+  </div>
+
+  <h3>Key Jira Reports</h3>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">📉</div>
+      <h4>Burndown Chart</h4>
+      <p>Shows remaining story points vs. ideal completion line over a sprint. If the line is above the ideal line → sprint is behind. Most-used chart in daily standups.</p>
+      <p style="color:var(--muted);font-size:12px;">Location: Reports → Burndown Chart</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <h4>Velocity Chart</h4>
+      <p>Shows how many story points the team completes per sprint over time. Used for sprint planning — if velocity is 28 pts avg, plan 26-30 pts per sprint.</p>
+      <p style="color:var(--muted);font-size:12px;">Location: Reports → Velocity Chart</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌀</div>
+      <h4>Sprint Report</h4>
+      <p>Summary of what was completed vs. not completed in a sprint. Shows carried-over issues. Great for Sprint Review meetings.</p>
+      <p style="color:var(--muted);font-size:12px;">Location: Reports → Sprint Report</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔄</div>
+      <h4>Cumulative Flow</h4>
+      <p>Shows issues flowing through each status over time. Wide "In Progress" band = bottleneck. Good for Kanban teams.</p>
+      <p style="color:var(--muted);font-size:12px;">Location: Reports → Cumulative Flow</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⏱️</div>
+      <h4>Cycle Time Report</h4>
+      <p>Average time from "In Progress" to "Done". Helps identify slow issues. Kanban's core metric.</p>
+      <p style="color:var(--muted);font-size:12px;">Location: Reports → Cycle Time</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🏗️</div>
+      <h4>Epic Report</h4>
+      <p>Progress on each epic: issues completed vs. remaining. Great for product owners to see feature delivery progress.</p>
+      <p style="color:var(--muted);font-size:12px;">Location: Reports → Epic Report</p>
+    </div>
+  </div>
+
+  <h3>Building a Dashboard</h3>
+  <p>Dashboards are custom pages with widgets that show important info at a glance. Great for morning check-ins.</p>
+
+  <div class="card">
+    <h4>🖥️ FreshCart Dev Team Dashboard Setup</h4>
+    <p>Go to <strong>Dashboards → Create Dashboard</strong> and add these gadgets:</p>
+    <table style="margin:12px 0;">
+      <tr><th>Widget</th><th>Config</th><th>Why</th></tr>
+      <tr><td>Sprint Health</td><td>FreshCart Sprint 3</td><td>Quick sprint overview</td></tr>
+      <tr><td>Assigned to Me</td><td>FreshCart project</td><td>What I need to work on</td></tr>
+      <tr><td>Filter Results</td><td>"Critical Bugs" JQL filter</td><td>Never miss a critical bug</td></tr>
+      <tr><td>Burndown Chart</td><td>Active sprint</td><td>Are we on track?</td></tr>
+      <tr><td>Recently Updated</td><td>FreshCart project</td><td>What changed while I was away</td></tr>
+    </table>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-icon">🏋️</div>
+      <div class="exercise-title">Exercise 10.1 — Build Your Dashboard</div>
+    </div>
+    <ul>
+      <li>Create a Dashboard called <strong>"FreshCart Dev View"</strong></li>
+      <li>Add the "Assigned to Me" and "Filter Results" gadgets</li>
+      <li>View your Sprint Report for Sprint 1</li>
+      <li>Check the Burndown Chart — is the sprint on track?</li>
+      <li>View the Velocity Chart — what's your team's average velocity so far?</li>
+    </ul>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-ghost" onclick="goTo(9)">← Back</button>
+    <button class="btn btn-primary" onclick="markDone(10)">Done → Next Module ▶</button>
+  </div>
+</div>
+
+<!-- ======= MODULE 11: ROLES ======= -->
+<div class="module" id="mod-11">
+  <div class="module-header">
+    <div class="module-day-tag">📅 Day 6 · Module 11</div>
+    <div class="module-title">User Roles & Permissions</div>
+    <div class="module-desc">Understand who can do what in Jira and how to manage your team's access.</div>
+  </div>
+
+  <h3>Jira Roles</h3>
+  <table>
+    <tr><th>Role</th><th>What They Can Do</th><th>FreshCart Example</th></tr>
+    <tr><td><strong>Jira Admin</strong></td><td>Full access. Configure projects, workflows, fields, users, permissions.</td><td>DevOps Lead or CTO</td></tr>
+    <tr><td><strong>Project Admin</strong></td><td>Manage a specific project — workflow, board, sprints, team members.</td><td>Scrum Master</td></tr>
+    <tr><td><strong>Product Owner</strong></td><td>Manage backlog, create epics/stories, prioritize, set acceptance criteria.</td><td>Priya (Product Manager)</td></tr>
+    <tr><td><strong>Developer</strong></td><td>Create issues, update status, log work, comment, transition issues.</td><td>Rahul, Aditya (engineers)</td></tr>
+    <tr><td><strong>QA Engineer</strong></td><td>Create bugs, update test results, move to Done after testing.</td><td>Meera (QA)</td></tr>
+    <tr><td><strong>Viewer / Reporter</strong></td><td>View issues only. Can create issues but not change workflow.</td><td>Stakeholder, client</td></tr>
+  </table>
+
+  <h3>Permission Schemes</h3>
+  <p>Go to <strong>Project Settings → People</strong> to manage team members and their roles. For company-wide settings, the Jira Admin configures <strong>Permission Schemes</strong> that define what each role can do.</p>
+
+  <div class="card-grid">
+    <div class="card"><h4>🔑 Key Permissions to Know</h4>
+      <p><strong>Browse Projects</strong> — see the project<br>
+      <strong>Create Issues</strong> — add new work<br>
+      <strong>Edit Issues</strong> — change any field<br>
+      <strong>Transition Issues</strong> — move between statuses<br>
+      <strong>Manage Sprints</strong> — create/start/complete sprints<br>
+      <strong>Administer Projects</strong> — full project control</p>
+    </div>
+    <div class="card"><h4>👥 FreshCart Team Setup</h4>
+      <p>Product Owner: Priya — Backlog management<br>
+      Scrum Master: Vikram — Sprint management<br>
+      Frontend Devs: Rahul, Ananya — Developer role<br>
+      Backend Dev: Aditya — Developer role<br>
+      QA: Meera — QA role (can move to Done)<br>
+      Stakeholder: CEO — View only</p>
+    </div>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-icon">🏋️</div>
+      <div class="exercise-title">Exercise 11.1 — Configure Your Team</div>
+    </div>
+    <ul>
+      <li>Go to FreshCart Project Settings → People</li>
+      <li>Add yourself as <strong>Project Administrator</strong></li>
+      <li>Explore the Roles dropdown and understand each level</li>
+      <li>Go to Project Settings → Permissions — read through what each permission controls</li>
+    </ul>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-ghost" onclick="goTo(10)">← Back</button>
+    <button class="btn btn-primary" onclick="markDone(11)">Done → Next Module ▶</button>
+  </div>
+</div>
+
+<!-- ======= MODULE 12: AUTOMATION ======= -->
+<div class="module" id="mod-12">
+  <div class="module-header">
+    <div class="module-day-tag">📅 Day 6 · Module 12</div>
+    <div class="module-title">Automation Rules</div>
+    <div class="module-desc">Save hours every week by automating repetitive Jira actions.</div>
+  </div>
+
+  <h3>What is Jira Automation?</h3>
+  <p>Automation rules follow a <strong>Trigger → Condition → Action</strong> model. When something happens (trigger), if conditions are met (condition), do something (action). No code required — configure via UI.</p>
+  <p>Find it at: <strong>Project Settings → Automation → Create Rule</strong></p>
+
+  <h3>FreshCart Automation Rules</h3>
+
+  <div class="automation-rule">
+    <div class="rule-trigger">⚡ Trigger: Issue Transition</div>
+    <div class="rule-name">🤖 Auto-assign when moved to "In Progress"</div>
+    <div class="rule-flow">
+      <div class="rule-step"><span class="rule-step-label">TRIGGER</span> Issue moved to "In Progress"</div>
+      <div class="rule-step"><span class="rule-step-label">CONDITION</span> Assignee is empty</div>
+      <div class="rule-step"><span class="rule-step-label">ACTION</span> Assign to user who triggered the transition</div>
+    </div>
+  </div>
+
+  <div class="automation-rule">
+    <div class="rule-trigger">⚡ Trigger: Issue Created</div>
+    <div class="rule-name">🔴 Notify team when Critical bug is created</div>
+    <div class="rule-flow">
+      <div class="rule-step"><span class="rule-step-label">TRIGGER</span> Issue created</div>
+      <div class="rule-step"><span class="rule-step-label">CONDITION</span> Issue type = Bug AND priority = Critical</div>
+      <div class="rule-step"><span class="rule-step-label">ACTION</span> Send Slack notification to #freshcart-alerts channel</div>
+      <div class="rule-step"><span class="rule-step-label">ACTION</span> Add label "urgent" to the issue</div>
+    </div>
+  </div>
+
+  <div class="automation-rule">
+    <div class="rule-trigger">⚡ Trigger: All Sub-tasks Done</div>
+    <div class="rule-name">✅ Auto-close parent Story when all tasks done</div>
+    <div class="rule-flow">
+      <div class="rule-step"><span class="rule-step-label">TRIGGER</span> Child issue transitioned to Done</div>
+      <div class="rule-step"><span class="rule-step-label">CONDITION</span> All sub-tasks are Done</div>
+      <div class="rule-step"><span class="rule-step-label">ACTION</span> Transition parent story to "Done"</div>
+    </div>
+  </div>
+
+  <div class="automation-rule">
+    <div class="rule-trigger">⚡ Trigger: Schedule (Weekly)</div>
+    <div class="rule-name">📊 Weekly stale issue report</div>
+    <div class="rule-flow">
+      <div class="rule-step"><span class="rule-step-label">TRIGGER</span> Scheduled — Every Monday 9:00 AM</div>
+      <div class="rule-step"><span class="rule-step-label">CONDITION</span> JQL: status = "In Progress" AND updated <= -7d</div>
+      <div class="rule-step"><span class="rule-step-label">ACTION</span> Comment on issue: "This issue has been In Progress for 7+ days. Please update status."</div>
+    </div>
+  </div>
+
+  <div class="automation-rule">
+    <div class="rule-trigger">⚡ Trigger: Sprint Completed</div>
+    <div class="rule-name">🔄 Move incomplete issues to next sprint</div>
+    <div class="rule-flow">
+      <div class="rule-step"><span class="rule-step-label">TRIGGER</span> Sprint completed</div>
+      <div class="rule-step"><span class="rule-step-label">CONDITION</span> Issue status is not Done</div>
+      <div class="rule-step"><span class="rule-step-label">ACTION</span> Move to next active sprint</div>
+    </div>
+  </div>
+
+  <div class="exercise">
+    <div class="exercise-header">
+      <div class="exercise-icon">🏋️</div>
+      <div class="exercise-title">Exercise 12.1 — Build Your First Automation</div>
+    </div>
+    <ul>
+      <li>Go to Project Settings → Automation → Create Rule</li>
+      <li>Build Rule 1: "Auto-assign to me when I move an issue to In Progress"</li>
+      <li>Build Rule 2: "When a Bug is created with Critical priority, add the label 'critical-bug'"</li>
+      <li>Test your automation by creating a Critical bug and checking if the label was added</li>
+    </ul>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-ghost" onclick="goTo(11)">← Back</button>
+    <button class="btn btn-primary" onclick="markDone(12)">Done → Next Module ▶</button>
+  </div>
+</div>
+
+<!-- ======= MODULE 13: DEVELOPER WORKFLOW ======= -->
+<div class="module" id="mod-13">
+  <div class="module-header">
+    <div class="module-day-tag">📅 Day 6 · Module 13</div>
+    <div class="module-title">Real-World Developer Workflow</div>
+    <div class="module-desc">How developers actually use Jira day-to-day in software companies.</div>
+  </div>
+
+  <h3>A Developer's Daily Jira Workflow</h3>
+
+  <div class="card-grid">
+    <div class="card" style="border-color:rgba(6,182,212,.3);">
+      <h4>☀️ Morning (Standup)</h4>
+      <p>1. Open Jira → check "Assigned to Me"<br>
+      2. Update issue statuses from yesterday<br>
+      3. In 15-min standup: share your FRESH-XX issue numbers<br>
+      4. Check Burndown Chart — is the sprint healthy?</p>
+    </div>
+    <div class="card" style="border-color:rgba(16,185,129,.3);">
+      <h4>💻 During Development</h4>
+      <p>1. Pick top issue from your assigned list<br>
+      2. Move it to "In Progress" on the board<br>
+      3. Create a branch named <code>FRESH-30-add-to-cart</code><br>
+      4. Log hours worked (Time Tracking)<br>
+      5. Add comments if blocked</p>
+    </div>
+    <div class="card" style="border-color:rgba(139,92,246,.3);">
+      <h4>🔍 Code Review</h4>
+      <p>1. Push PR → paste Jira issue link in PR description<br>
+      2. Move issue to "In Review" in Jira<br>
+      3. Assign PR reviewer — @mention them in Jira comment<br>
+      4. When approved → merge → move to "In Testing"</p>
+    </div>
+    <div class="card" style="border-color:rgba(245,158,11,.3);">
+      <h4>✅ Completing Work</h4>
+      <p>1. QA tests against acceptance criteria<br>
+      2. If passes → QA moves issue to "Done"<br>
+      3. If fails → QA creates a Bug linked to the story<br>
+      4. Update epic progress and check if sprint goal is met</p>
+    </div>
+  </div>
+
+  <h3>Jira + GitHub Integration</h3>
+  <p>Connect Jira to GitHub (via Atlassian's GitHub app) and get automatic updates:</p>
+  <div class="code-block">
+    <div class="lang">Git Branch Naming</div>
+    <div class="code-comment"># Name your branch with the Jira issue key:</div>
+    <div class="code-line">git checkout -b FRESH-30-shopping-cart-add-remove</div>
+    <br>
+    <div class="code-comment"># Jira auto-detects the branch and links it to FRESH-30</div>
+    <div class="code-comment"># Your commit messages should also reference the issue:</div>
+    <div class="code-line">git commit -m "FRESH-30: Add cart service with add/remove methods"</div>
+    <br>
+    <div class="code-comment"># PR title:</div>
+    <div class="code-line">[FRESH-30] Add to cart functionality with quantity management</div>
+  </div>
+  <p>After integration: Jira shows commit count, PR status, and deployment status directly on the issue card.</p>
+
+  <h3>Jira in Sprint Ceremonies</h3>
+  <table>
+    <tr><th>Ceremony</th><th>How Jira is Used</th></tr>
+    <tr><td>Sprint Planning</td><td>Backlog view open — drag issues to sprint, estimate points as a team</td></tr>
+    <tr><td>Daily Standup</td><td>Board view on screen — each dev says what FRESH-XX they worked on / will work on</td></tr>
+    <tr><td>Sprint Review</td><td>Sprint Report open — walk through completed issues with stakeholders</td></tr>
+    <tr><td>Retrospective</td><td>Review velocity chart — what worked? What didn't? Add action items as tasks</td></tr>
+    <tr><td>Backlog Grooming</td><td>Backlog view — product owner walks team through top items, team estimates points</td></tr>
+  </table>
+
+  <div class="btn-group">
+    <button class="btn btn-ghost" onclick="goTo(12)">← Back</button>
+    <button class="btn btn-primary" onclick="markDone(13)">Done → Next Module ▶</button>
+  </div>
+</div>
+
+<!-- ======= MODULE 14: BEST PRACTICES ======= -->
+<div class="module" id="mod-14">
+  <div class="module-header">
+    <div class="module-day-tag">📅 Day 7 · Module 14</div>
+    <div class="module-title">Best Practices in Software Companies</div>
+    <div class="module-desc">Learn the habits and patterns that separate pro Jira users from beginners.</div>
+  </div>
+
+  <h3>Issue Writing Best Practices</h3>
+  <div class="card-grid">
+    <div class="card"><h4>📝 Story Format</h4><p>Always use: "As a [user], I want [goal] so that [reason]." Add Acceptance Criteria — this is your Definition of Done that QA uses.</p></div>
+    <div class="card"><h4>🔴 Bug Reports</h4><p>Always include: Steps to reproduce (numbered), Expected behavior, Actual behavior, Screenshots/video, Browser + OS + App version.</p></div>
+    <div class="card"><h4>📏 Right-size Issues</h4><p>1-point tasks are too small (combine). 13+ point stories are too big (split). Aim for 3-8 points per story that can be done in 1 sprint.</p></div>
+    <div class="card"><h4>🏷️ Use Labels & Components</h4><p>Labels: frontend, backend, api, ux, tech-debt. Components: map to your codebase areas. Makes filtering and reporting much easier.</p></div>
+  </div>
+
+  <h3>Sprint Best Practices</h3>
+  <table>
+    <tr><th>Practice</th><th>Rule</th></tr>
+    <tr><td>Sprint Commitment</td><td>Don't add new issues mid-sprint without removing equal points. Sprint scope is locked.</td></tr>
+    <tr><td>Definition of Done</td><td>Agree as a team: "Done means code reviewed, QA tested, deployed to staging, and ACs met."</td></tr>
+    <tr><td>WIP Limit</td><td>Each developer should have max 1-2 issues In Progress at a time. Multitasking kills velocity.</td></tr>
+    <tr><td>Update Daily</td><td>Move issues on the board in real-time — not once a week. The board should reflect reality.</td></tr>
+    <tr><td>Never skip Retro</td><td>Retrospectives prevent sprint debt from accumulating. Always do them.</td></tr>
+  </table>
+
+  <h3>Project Health Checklist</h3>
+  <div class="card" style="font-size:14px;line-height:2.2;">
+    <p>✅ All sprint issues have story point estimates</p>
+    <p>✅ Every issue in sprint has an assignee</p>
+    <p>✅ Burndown chart is tracking close to ideal line (±15%)</p>
+    <p>✅ No issues stuck "In Progress" for more than 3 days without a comment</p>
+    <p>✅ Backlog has 2+ sprints worth of refined, estimated issues</p>
+    <p>✅ Critical bugs are always in the current sprint (not backlog)</p>
+    <p>✅ Epics have target dates on the Roadmap</p>
+    <p>✅ Automation rules handle repetitive actions</p>
+    <p>✅ Dashboard is reviewed in every daily standup</p>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-ghost" onclick="goTo(13)">← Back</button>
+    <button class="btn btn-primary" onclick="markDone(14)">Done → Next Module ▶</button>
+  </div>
+</div>
+
+<!-- ======= MODULE 15: INTERVIEW QA ======= -->
+<div class="module" id="mod-15">
+  <div class="module-header">
+    <div class="module-day-tag">📅 Day 7 · Module 15</div>
+    <div class="module-title">Interview-Level Jira Questions</div>
+    <div class="module-desc">Master the most common Jira interview questions asked at software companies. Click each to reveal the answer.</div>
+  </div>
+
+  <h3>Beginner Level</h3>
+
+  <div class="qa-item">
+    <div class="qa-q" onclick="toggleQ(this)">What is Jira and why do software teams use it? <span class="qa-toggle">▼</span></div>
+    <div class="qa-a">Jira is a project management and issue tracking tool by Atlassian. Teams use it to plan sprints, track bugs, manage work items (epics, stories, tasks), and report on team performance. It helps teams organize work, track progress in real-time, and ensure nothing falls through the cracks. In Scrum teams, Jira is the central tool for the entire sprint lifecycle.</div>
+  </div>
+
+  <div class="qa-item">
+    <div class="qa-q" onclick="toggleQ(this)">What is the difference between Scrum and Kanban in Jira? <span class="qa-toggle">▼</span></div>
+    <div class="qa-a">Scrum uses fixed-length sprints (1-4 weeks), a product backlog, sprint planning, and velocity tracking. Work is committed to in sprint-sized chunks. Kanban has no sprints — work flows continuously with WIP limits. Kanban tracks cycle time rather than velocity. Scrum is best for feature development teams; Kanban suits support or ops teams with unpredictable incoming work.</div>
+  </div>
+
+  <div class="qa-item">
+    <div class="qa-q" onclick="toggleQ(this)">Explain the issue hierarchy in Jira. <span class="qa-toggle">▼</span></div>
+    <div class="qa-a">Jira's hierarchy from largest to smallest: Epic (large feature, multiple sprints) → Story (user-facing feature, 1 sprint) → Task (technical work) → Sub-task (small chunk of a task). Bugs can exist at the task level. Epics contain stories; stories contain tasks. This hierarchy helps break large features into manageable work items. Example: "Checkout" epic → "Stripe Integration" story → "Create payment intent endpoint" task.</div>
+  </div>
+
+  <div class="qa-item">
+    <div class="qa-q" onclick="toggleQ(this)">What are story points and how do you estimate them? <span class="qa-toggle">▼</span></div>
+    <div class="qa-a">Story points measure effort and complexity, not hours. They're relative — a 5-point story takes about 2.5x the effort of a 2-point story. Teams typically use Fibonacci numbers (1, 2, 3, 5, 8, 13). During estimation (planning poker), the team votes simultaneously to avoid anchoring bias. 1-2 pts = trivial, 3-5 pts = moderate, 8 pts = complex, 13+ pts = too big — split it. The value is in the relative comparison, not the absolute number.</div>
+  </div>
+
+  <h3>Intermediate Level</h3>
+
+  <div class="qa-item">
+    <div class="qa-q" onclick="toggleQ(this)">What is JQL and give 3 examples of useful queries? <span class="qa-toggle">▼</span></div>
+    <div class="qa-a">JQL (Jira Query Language) is a powerful search syntax for finding issues based on any field. Examples: (1) "project = FRESH AND assignee = currentUser() AND status != Done ORDER BY priority DESC" — my open tasks by priority. (2) "project = FRESH AND issuetype = Bug AND priority IN (Critical, High) AND status != Done" — critical bugs to fix. (3) "project = FRESH AND sprint in openSprints() AND status = 'In Progress'" — what the team is working on right now.</div>
+  </div>
+
+  <div class="qa-item">
+    <div class="qa-q" onclick="toggleQ(this)">What is a Jira workflow and how would you customize it? <span class="qa-toggle">▼</span></div>
+    <div class="qa-a">A workflow defines the statuses an issue can have (To Do, In Progress, Done) and the allowed transitions between them. To customize: go to Project Settings → Workflow → Edit. Add new statuses (like "Code Review" or "Staging"). Define transitions (e.g., only QA can move to Done). Add conditions (e.g., must have Story Points set before moving to In Progress). Map statuses to board columns. Workflows ensure your Jira board reflects your real development process.</div>
+  </div>
+
+  <div class="qa-item">
+    <div class="qa-q" onclick="toggleQ(this)">What is a burndown chart and how do you interpret it? <span class="qa-toggle">▼</span></div>
+    <div class="qa-a">A burndown chart shows the remaining story points vs. ideal completion rate over a sprint. The X-axis is time (sprint days), Y-axis is remaining story points. The "ideal line" goes from total sprint points to zero on the last day. If the actual line is above the ideal line → team is behind. If below → ahead. A flat line means no progress was made that day. Sudden drops mean multiple issues were closed at once (sign of infrequent updates). You review this daily in standup.</div>
+  </div>
+
+  <h3>Advanced Level</h3>
+
+  <div class="qa-item">
+    <div class="qa-q" onclick="toggleQ(this)">How would you set up Jira for a new development team from scratch? <span class="qa-toggle">▼</span></div>
+    <div class="qa-a">Step 1: Create a Scrum project. Step 2: Configure workflow with statuses matching your process (To Do → In Progress → Code Review → QA Testing → Done). Step 3: Set up issue types (Epic, Story, Task, Bug, Sub-task). Step 4: Add team members and assign roles (PM as Product Owner, Lead as Scrum Master, devs as developers). Step 5: Create epics for major feature areas. Step 6: Populate backlog with stories estimated in points. Step 7: Create Sprint 1 with ~80% of team velocity in story points. Step 8: Set up automation rules (auto-assign, critical bug alerts). Step 9: Create a team dashboard. Step 10: Integrate with GitHub/Slack.</div>
+  </div>
+
+  <div class="qa-item">
+    <div class="qa-q" onclick="toggleQ(this)">How do you handle a situation where the team can't complete all sprint issues? <span class="qa-toggle">▼</span></div>
+    <div class="qa-a">First, don't panic — it happens. Steps: (1) Mid-sprint: identify the risk early in burndown chart. (2) In daily standup, raise blockers immediately. (3) Scrum Master removes blockers, re-prioritizes. (4) If 20%+ of sprint won't complete, negotiate with Product Owner to remove lower-priority items. (5) At sprint end: move incomplete items to the top of the next sprint backlog (don't push to the bottom). (6) In retrospective: analyze WHY — was estimation wrong? Were there unexpected incidents? Were there blockers? (7) Adjust next sprint planning accordingly. In Jira: when completing the sprint, Jira asks where to send incomplete issues.</div>
+  </div>
+
+  <div class="qa-item">
+    <div class="qa-q" onclick="toggleQ(this)">Explain Jira Automation and give a real-world example. <span class="qa-toggle">▼</span></div>
+    <div class="qa-a">Jira Automation follows Trigger → Condition → Action. Real example: When a developer pushes code to GitHub and all sub-tasks of a story are Done, automatically transition the parent story to "In Code Review" and send a Slack message to the reviewer channel. Another: When a bug is created with Critical priority, automatically assign it to the on-call developer, add the "critical" label, and post to #incidents Slack channel. Automation saves hours of manual Jira admin work each week and prevents human error in status updates.</div>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-ghost" onclick="goTo(14)">← Back</button>
+    <button class="btn btn-primary" onclick="goTo(0)">🎉 Course Complete! Back to Roadmap</button>
+  </div>
+</div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+const modules = [
+  { id: 'mod-0', title: 'Learning Roadmap', day: 'Start Here' },
+  { id: 'mod-1', title: 'What is Jira?', day: 'Day 1' },
+  { id: 'mod-2', title: 'Interface Overview', day: 'Day 1' },
+  { id: 'mod-3', title: 'Project Types', day: 'Day 1' },
+  { id: 'mod-4', title: 'Issue Types', day: 'Day 2' },
+  { id: 'mod-5', title: 'Creating Issues', day: 'Day 2' },
+  { id: 'mod-6', title: 'Boards & Workflows', day: 'Day 3' },
+  { id: 'mod-7', title: 'Sprint Management', day: 'Day 4' },
+  { id: 'mod-8', title: 'Backlog Management', day: 'Day 4' },
+  { id: 'mod-9', title: 'JQL', day: 'Day 5' },
+  { id: 'mod-10', title: 'Reports & Dashboards', day: 'Day 5' },
+  { id: 'mod-11', title: 'Roles & Permissions', day: 'Day 6' },
+  { id: 'mod-12', title: 'Automation Rules', day: 'Day 6' },
+  { id: 'mod-13', title: 'Developer Workflow', day: 'Day 6' },
+  { id: 'mod-14', title: 'Best Practices', day: 'Day 7' },
+  { id: 'mod-15', title: 'Interview Q&A', day: 'Day 7' },
+];
+
+let currentMod = 0;
+let completed = new Set();
+
+function buildNav() {
+  const menu = document.getElementById('navMenu');
+  const days = {};
+  modules.forEach((m, i) => {
+    if (!days[m.day]) days[m.day] = [];
+    days[m.day].push({ ...m, idx: i });
+  });
+  let html = '';
+  for (const [day, items] of Object.entries(days)) {
+    html += `<div class="day-group"><div class="day-label">${day}</div>`;
+    items.forEach(item => {
+      const isDone = completed.has(item.idx);
+      html += `<div class="nav-item${currentMod === item.idx ? ' active' : ''}${isDone ? ' done' : ''}" onclick="goTo(${item.idx})" id="nav-${item.idx}">
+        <div class="nav-num">${item.idx}</div>
+        <span style="flex:1">${item.title}</span>
+        <span class="nav-check">${isDone ? '✓' : ''}</span>
+      </div>`;
+    });
+    html += '</div>';
+  }
+  menu.innerHTML = html;
+}
+
+function updateProgress() {
+  const pct = Math.round((completed.size / (modules.length - 1)) * 100);
+  document.getElementById('pct').textContent = pct + '%';
+  document.getElementById('pbar').style.width = pct + '%';
+}
+
+function goTo(idx) {
+  document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+  document.getElementById(modules[idx].id).classList.add('active');
+  currentMod = idx;
+  buildNav();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function markDone(idx) {
+  completed.add(idx);
+  updateProgress();
+  goTo(idx + 1);
+}
+
+function toggleQ(el) {
+  const answer = el.nextElementSibling;
+  const toggle = el.querySelector('.qa-toggle');
+  answer.classList.toggle('open');
+  toggle.classList.toggle('open');
+}
+
+buildNav();
+updateProgress();
+</script>
+</body>
+</html>
